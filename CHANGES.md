@@ -4,6 +4,8 @@
 ## version 0.2.6 - under development
 
 - REL: require `cvxopt == 1.3.3` in `requirements/extras.txt`
+- BUG: correct the memoized bounding box of a rotated or
+  translated `Polytope` or `Region`
 
 
 ## version 0.2.5 - 6 March 2024
