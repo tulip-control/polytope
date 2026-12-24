@@ -306,6 +306,42 @@ def test_bounding_box_to_polytope():
         _check_bbox_to_poly(intervals)
 
 
+def test_bounding_box_after_translation():
+    d = np.array([3.0, 5.0])
+    for p in (
+            pc.box2poly([[0, 1], [0, 2]]),
+            pc.Region([pc.box2poly([[0, 1], [0, 2]])])):
+        p.bounding_box  # memoize before translating
+        q = p.translation(d)
+        lower, upper = q.bounding_box
+        assert_allclose(lower, [[3], [5]])
+        assert_allclose(upper, [[4], [7]])
+
+
+def test_bounding_box_after_rotation():
+    for theta, lower_, upper_ in (
+            (np.pi / 2, [[-2], [0]], [[0], [1]]),
+            (np.pi / 4,
+                [[-np.sqrt(2)], [0]],
+                [[np.sqrt(2) / 2], [3 * np.sqrt(2) / 2]])):
+        for p in (
+                pc.box2poly([[0, 1], [0, 2]]),
+                pc.Region([pc.box2poly([[0, 1], [0, 2]])])):
+            p.bounding_box  # memoize before rotating
+            q = p.rotation(0, 1, theta)
+            lower, upper = q.bounding_box
+            assert_allclose(lower, lower_, atol=1e-7)
+            assert_allclose(upper, upper_, atol=1e-7)
+
+
+def test_volume_after_rotation():
+    p = pc.box2poly([[0, 1], [0, 2]])
+    p.bounding_box  # memoize before rotating
+    q = p.rotation(0, 1, np.pi / 2)
+    vol = pc.volume(q, nsamples=20000, seed=0)
+    assert abs(vol - 2.0) < 0.1, vol
+
+
 def _check_bbox_to_poly(intervals):
     poly = pc.box2poly(intervals)
     bbox = alg._bounding_box_to_polytope(*poly.bounding_box)

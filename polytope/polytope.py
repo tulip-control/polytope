@@ -460,8 +460,10 @@ def _translate(polyreg, d):
             _translate(poly, d)
     # Translate bbox and cheby
     if polyreg.bbox is not None:
-        polyreg.bbox = (polyreg.bbox[0] + d,
-                        polyreg.bbox[1] + d)
+        # the corners of the bounding box are column vectors
+        shift = np.reshape(d, (-1, 1))
+        polyreg.bbox = (polyreg.bbox[0] + shift,
+                        polyreg.bbox[1] + shift)
     if polyreg._chebXc is not None:
         polyreg._chebXc = polyreg._chebXc + d
 
@@ -560,10 +562,11 @@ def _rotate(polyreg, i=None, j=None, u=None, v=None, theta=None, R=None):
         # Rotate subregions
         for poly in polyreg.list_poly:
             _rotate(poly, None, None, R=R)
-    # transform bbox and cheby
-    if polyreg.bbox is not None:
-        polyreg.bbox = (np.inner(polyreg.bbox[0].T, R).T,
-                        np.inner(polyreg.bbox[1].T, R).T)
+    # The bounding box is aligned with the axes, so rotating its corners
+    # does not give the bounding box of the rotated set. Recompute it
+    # when it is next needed.
+    polyreg.bbox = None
+    # transform cheby
     if polyreg._chebXc is not None:
         polyreg._chebXc = np.inner(polyreg._chebXc, R)
     return R
